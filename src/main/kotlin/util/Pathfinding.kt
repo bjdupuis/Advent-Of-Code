@@ -85,11 +85,14 @@ class Pathfinding<VertexType> {
         var success = false
         val frontier = PriorityQueue(compareBy<Pair<VertexType, Int>> { it.second })
         val costSoFar = mutableMapOf<VertexType, Int>()
+        val visited = mutableSetOf<VertexType>()
         costSoFar[start] = 0
         frontier.add(start to 0)
         var current: Pair<VertexType, Int>? = null
         while (frontier.isNotEmpty()) {
             current = frontier.poll()
+            if (current.first in visited) continue
+            visited.add(current.first)
             if (terminationCondition(current.first)) {
                 success = true
                 break

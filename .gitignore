@@ -10,3 +10,6 @@ local.properties
 src/main/kotlin/.DS_Store
 .DS_Store
 src/main/resources/*
+
+# Kotlin 2.x session data
+.kotlin/

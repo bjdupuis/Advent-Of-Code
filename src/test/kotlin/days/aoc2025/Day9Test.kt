@@ -24,7 +24,7 @@ class Day9Test {
 
     @Test
     fun testPartTwo() {
-//        MatcherAssert.assertThat(day.calculatePartTwo(input), `is`(24L))
+        MatcherAssert.assertThat(day.calculatePartTwo(input), `is`(24L))
         // Works for the real puzzle, not the test :D
     }
 }

@@ -1,9 +1,8 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.time.LocalDate
 
 plugins {
     application
-    kotlin("jvm") version "1.7.21"
+    kotlin("jvm") version "2.4.21"
 }
 
 application {
@@ -17,18 +16,17 @@ repositories {
 }
 
 dependencies {
-    implementation(kotlin("stdlib-jdk8"))
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4")
-    implementation("org.jetbrains.kotlinx:multik-api:0.1.1")
-    implementation("org.jetbrains.kotlinx:multik-default:0.1.1")
-    implementation("org.reflections", "reflections", "0.9.12")
-    implementation("joda-time:joda-time:2.10.10")
-    testImplementation("junit", "junit", "4.13.1")
-    testImplementation("org.hamcrest", "hamcrest", "2.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+    implementation("org.jetbrains.kotlinx:multik-core:0.3.1")
+    implementation("org.jetbrains.kotlinx:multik-default:0.3.1")
+    implementation("org.reflections:reflections:0.10.2")
+    implementation("joda-time:joda-time:2.15.1")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.hamcrest:hamcrest:3.0")
 }
 
-tasks.withType<KotlinCompile> {
-    kotlinOptions.jvmTarget = "1.8"
+kotlin {
+    jvmToolchain(21)
 }
 
 
@@ -41,6 +39,7 @@ tasks.test {
         // include today's tests
         //includeTestsMatching("*")
         includeTestsMatching("days.aoc${year}.Day${day}Test.*")
+        includeTestsMatching("days.aoc2025.Day10Test.*")
 
         // Don't test this unless we change the pathfinder
         //includeTestsMatching("*PathfindingTest*")

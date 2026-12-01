@@ -26,7 +26,7 @@ object Runner {
                     listOf(args[0].toInt(), args[1].toInt())
                 }
 
-            reflections = Reflections("days/aoc$year")
+            reflections = Reflections("days.aoc$year")
 
             val allDayClasses = getAllDayClasses()
             val dayClass = allDayClasses?.find { dayNumber(it.simpleName) == day }

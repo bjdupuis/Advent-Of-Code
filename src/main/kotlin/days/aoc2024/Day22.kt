@@ -1,7 +1,6 @@
 package days.aoc2024
 
 import days.Day
-import kotlinx.coroutines.yield
 import kotlin.math.max
 
 class Day22 : Day(2024, 22) {

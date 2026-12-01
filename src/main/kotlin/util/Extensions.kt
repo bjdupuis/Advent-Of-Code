@@ -99,6 +99,26 @@ fun <E> Iterable<E>.permutations(minimum: Int? = null, maximum: Int? = minimum):
         }
     }
 
+fun <E> Iterable<E>.permutationsBreadthFirst(minimum: Int? = null, maximum: Int? = minimum): Sequence<List<E>> = sequence {
+    val pool = this@permutationsBreadthFirst as? List<E> ?: toList()
+    val min = minimum ?: pool.size
+    val max = maximum ?: pool.size
+    val queue = mutableListOf(emptyList<E>())
+    
+    while (queue.isNotEmpty()) {
+        val current = queue.removeAt(0)
+        if (current.size in min..max) yield(current)
+        
+        if (current.size < max) {
+            for (element in pool) {
+                if (element !in current) {
+                    queue.add(current + element)
+                }
+            }
+        }
+    }
+}
+
 fun Long.power(exponent: Int): Long {
     var result = 1L
     for (i in 1..exponent) {

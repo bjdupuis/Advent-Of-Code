@@ -1,7 +1,9 @@
 package util
 
+import kotlin.math.absoluteValue
 
-class Array2d<T>(val width: Int, val height: Int, private val default: T?) {
+
+open class Array2d<T>(val width: Int, val height: Int, private val default: T?) {
     constructor (width: Int, height: Int, initializer: (Int,Int) -> T?) : this(width, height, null) {
         for (x in 0 until width) {
             for (y in 0 until height) {
@@ -10,13 +12,20 @@ class Array2d<T>(val width: Int, val height: Int, private val default: T?) {
         }
     }
 
-    private val storage = Array<Array<Any?>>(height) {
+    protected val storage = Array<Array<Any?>>(height) {
         Array(width) { default }
     }
 
     fun getRow(y: Int): Array<T> =
         storage[y] as Array<T>
 
+    fun swapRows(r1: Int, r2: Int) {
+        for (x in columnIndices) {
+            val i = storage[r1][x]
+            storage[r1][x] = storage[r2][x]
+            storage[r2][x] = i
+        }
+    }
 
      fun getColumn(x: Int): Array<T> {
          return Array(storage.size) {storage[it][x]} as Array<T>
@@ -28,6 +37,40 @@ class Array2d<T>(val width: Int, val height: Int, private val default: T?) {
 
     operator fun <T> set(point: Point2d, value: T?) {
         storage[point.y][point.x] = value
+    }
+
+    val rowIndices: IntRange = (0 until height)
+    val columnIndices: IntRange = (0 until width)
+
+    val maxColumnIndex = width - 1
+    val maxRowIndex = height - 1
+}
+
+class FloatMatrix(width: Int, height: Int, initializer: (Int,Int) -> Float?) : Array2d<Float>(width, height, initializer) {
+    fun gaussianJordanReduce(): List<Float> {
+        var h = 0
+        var k = 0
+        while (h <= maxRowIndex && k <= maxColumnIndex) {
+            // find the row with the maximum absolute value in our pivot column
+            val iMax = (h .. maxRowIndex).maxBy { (storage[it][k] as Float).absoluteValue }
+            if (storage[iMax][k] == 0F) {
+                k++
+            } else {
+                swapRows(h, iMax)
+
+                for (i in h + 1 .. maxRowIndex) {
+                    val factor = storage[i][k] as Float / storage[h][k] as Float
+                    storage[i][k] = 0
+                    for (j in k + 1 .. maxColumnIndex) {
+                        storage[i][j] = storage[i][j] as Float - (storage[h][j] as Float * factor)
+                    }
+                }
+                h++
+                k++
+            }
+        }
+
+        return getColumn(maxColumnIndex).toList()
     }
 }
 

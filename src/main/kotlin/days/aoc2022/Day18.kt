@@ -52,28 +52,3 @@ class Day18 : Day(2022, 18) {
         }
     }
 }
-
-fun Point3d.neighbors(min: Point3d, max: Point3d): List<Point3d> {
-    val result = mutableListOf<Point3d>()
-
-    if (x + 1 in min.x - 1..max.x + 1) {
-        result.add(copy(x = x + 1))
-    }
-    if (x - 1 in min.x - 1..max.x + 1) {
-        result.add(copy(x = x - 1))
-    }
-    if (y + 1 in min.y - 1..max.y + 1) {
-        result.add(copy(y = y + 1))
-    }
-    if (y - 1 in min.y - 1..max.y + 1) {
-        result.add(copy(y = y - 1))
-    }
-    if (z + 1 in min.z + 1..max.z + 1) {
-        result.add(copy(z = z + 1))
-    }
-    if (z - 1 in min.z - 1..max.z + 1) {
-        result.add(copy(z = z - 1))
-    }
-
-    return result
-}

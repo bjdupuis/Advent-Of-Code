@@ -90,6 +90,12 @@ class Day9 : Day(2025, 9) {
         }
     }
 
+    fun onSegment(p: Point2dl, q: Point2dl, r: Point2dl): Boolean {
+        return q.x <= maxOf(p.x, r.x) && q.x >= minOf(p.x, r.x) &&
+                q.y <= maxOf(p.y, r.y) && q.y >= minOf(p.y, r.y)
+    }
+
+
     fun doIntersect(p1: Point2dl, q1: Point2dl, p2: Point2dl, q2: Point2dl): Boolean {
         val o1 = orientation(p1, q1, p2)
         val o2 = orientation(p1, q1, q2)
@@ -105,6 +111,20 @@ class Day9 : Day(2025, 9) {
             return true
         }
 
+        /*
+        // Special cases for collinear segments
+        // s1.p1, s1.p2 and s2.p1 are collinear and s2.p1 lies on segment s1
+        if (o1 == 0 && onSegment(p1, p2, q1)) return true
+
+        // s1.p1, s1.p2 and s2.p2 are collinear and s2.p2 lies on segment s1
+        if (o2 == 0 && onSegment(p1, q2, q1)) return true
+
+        // s2.p1, s2.p2 and s1.p1 are collinear and s1.p1 lies on segment s2
+        if (o3 == 0 && onSegment(p2, p1, q2)) return true
+
+        // s2.p1, s2.p2 and s1.p2 are collinear and s1.p2 lies on segment s2
+        if (o4 == 0 && onSegment(p2, q1, q2)) return true
+    */
         return false
     }
 }
