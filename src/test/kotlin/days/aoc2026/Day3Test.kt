@@ -216,3 +216,17 @@ class Day3Test {
         MatcherAssert.assertThat(day.calculatePartTwo(input8), `is`(196))
     }
 }
+
+/*
+ * Claude's advice (Dec 2026): the blank-line grouping fold is repeated four times above.
+ * Pull it into one small extension, so each test reads as input -> expected:
+ *
+ *   private fun List<String>.splitOnBlankLines(): List<List<String>> =
+ *       joinToString("\n").split("\n\n").map { it.lines() }
+ *
+ *   input1.splitOnBlankLines().forEach { assertThat(day.calculatePartOne(it), `is`(1)) }
+ *
+ * Verified to produce the same groups as the fold for input1 and input6. It assumes groups
+ * are separated by exactly one blank line (true for these inputs); for messier input, split
+ * on Regex("\n\\s*\n") instead.
+ */
