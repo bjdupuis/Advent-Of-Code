@@ -72,4 +72,43 @@ class PathfindingTest {
         MatcherAssert.assertThat(result, `is`(10))
     }
 
+    @Test
+    fun `countAllPaths counts paths through shared descendants`() {
+        // Two diamonds in a row: A->{B,C}->D->{E,F}->G gives 2 * 2 = 4 paths
+        val graph = mapOf(
+            "A" to listOf("B", "C"),
+            "B" to listOf("D"),
+            "C" to listOf("D"),
+            "D" to listOf("E", "F"),
+            "E" to listOf("G"),
+            "F" to listOf("G"),
+        )
+        val count = Pathfinding<String>().countAllPaths(
+            "A",
+            { graph[it] ?: emptyList() },
+            { _, _ -> true }) { it == "G" }
+
+        MatcherAssert.assertThat(count, `is`(4L))
+    }
+
+    @Test
+    fun `countAllPaths returns zero when the target is unreachable`() {
+        val graph = mapOf("A" to listOf("B", "C"), "B" to listOf("C"))
+        val count = Pathfinding<String>().countAllPaths(
+            "A",
+            { graph[it] ?: emptyList() },
+            { _, _ -> true }) { it == "Z" }
+
+        MatcherAssert.assertThat(count, `is`(0L))
+    }
+
+    @Test(expected = IllegalStateException::class)
+    fun `countAllPaths rejects a cycle instead of overflowing the stack`() {
+        val graph = mapOf("A" to listOf("B"), "B" to listOf("A"))
+        Pathfinding<String>().countAllPaths(
+            "A",
+            { graph[it] ?: emptyList() },
+            { _, _ -> true }) { it == "Z" }
+    }
+
 }

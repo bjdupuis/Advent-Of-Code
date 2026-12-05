@@ -37,11 +37,11 @@ hhh: out
 
     @Test
     fun testPartOne() {
-        MatcherAssert.assertThat(day.calculatePartOne(input), `is`(5))
+        MatcherAssert.assertThat(day.calculatePartOne(input), `is`(5L))
     }
 
     @Test
     fun testPartTwo() {
-        MatcherAssert.assertThat(day.calculatePartTwo(input2), `is`(2))
+        MatcherAssert.assertThat(day.calculatePartTwo(input2), `is`(2L))
     }
 }

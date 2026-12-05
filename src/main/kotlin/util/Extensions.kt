@@ -69,6 +69,27 @@ fun <E> Iterable<E>.combinations(minimum: Int, maximum: Int = minimum): Sequence
         }
     }
 
+fun <E> Iterable<E>.product(minimum: Int, maximum: Int = minimum): Sequence<List<E>> =
+    sequence {
+        require(minimum >= 0)
+        val pool = this@product as? List<E> ?: toList()
+        val n = pool.size
+        length@ for (length in minimum..maximum) {
+            if (n == 0 && length > 0) continue@length
+            val indices = IntArray(length)
+            while (true) {
+                yield(indices.map { pool[it] })
+                var i = length
+                do {
+                    i--
+                    if (i == -1) continue@length
+                } while (indices[i] == n - 1)
+                indices[i]++
+                for (j in i + 1 until length) indices[j] = 0
+            }
+        }
+    }
+
 fun <E> Iterable<E>.permutations(minimum: Int? = null, maximum: Int? = minimum): Sequence<List<E>> =
     sequence {
         length@ for (length in (minimum ?: this@permutations.count())..(maximum ?: this@permutations.count())) {

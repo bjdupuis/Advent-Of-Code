@@ -214,6 +214,36 @@ class Pathfinding<VertexType> {
         return completedPaths
     }
 
+    fun countAllPaths(
+        start: VertexType,
+        neighborIterator: (VertexType) -> List<VertexType>,
+        neighborFilter: NeighborFilter<VertexType>,
+        terminationCondition: (VertexType) -> Boolean
+    ): Long {
+        val memoize = mutableMapOf<VertexType, Long>()
+        val inProgress = mutableSetOf<VertexType>()
+
+        fun numberOfPathsTo(
+            current: VertexType
+        ): Long {
+            return if (terminationCondition(current)) {
+                1
+            } else {
+                memoize.getOrPut(current) {
+                    check(inProgress.add(current)) { "Cycle detected at ${current}. This utility only works on DAGs." }
+
+                    val result = neighborIterator(current).filter { neighborFilter.filter(current, it) }.sumOf {
+                        numberOfPathsTo(it)
+                    }
+                    inProgress.remove(current)
+                    result
+                }
+            }
+        }
+
+        return numberOfPathsTo(start)
+    }
+
     fun longestPath(
         start: VertexType,
         neighborIterator: (VertexType) -> List<VertexType>,
