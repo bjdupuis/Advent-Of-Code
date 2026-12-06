@@ -15,3 +15,7 @@ Added a utility to create the files for a particular day. Create a run configura
 Create a run configuration like this.
 
 `run --args "today" -Pmain="util.Runner"`
+
+## Human-created solutions only
+
+I don't get to wrote code at work any more, so Advent of Code is my way of exercising my brain in that way. After I've solved each day, I have Claude review my solution and make suggestions that it puts in a comment block afterwards to try to help me think more idiomatically moving forward.
