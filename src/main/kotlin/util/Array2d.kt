@@ -39,6 +39,38 @@ open class Array2d<T>(val width: Int, val height: Int, private val default: T?) 
         storage[point.y][point.x] = value
     }
 
+    fun <T> find(value: T): Sequence<Point2d> = sequence {
+        for (row in rowIndices) {
+            for (col in columnIndices) {
+                Point2d(col, row).let {
+                    if (get(it) as T? == value) {
+                        yield(it)
+                    }
+                }
+            }
+        }
+    }
+
+    /** Mirror left-to-right: column x becomes column (width - 1 - x). */
+    fun flipHorizontal(): Array2d<T> =
+        Array2d<T>(width, height) { x, y -> storage[y][maxColumnIndex - x] as T? }
+
+    /** Mirror top-to-bottom: row y becomes row (height - 1 - y). */
+    fun flipVertical(): Array2d<T> =
+        Array2d<T>(width, height) { x, y -> storage[maxRowIndex - y][x] as T? }
+
+    /** Rotate 90° clockwise. The result is height wide and width tall. */
+    fun rotateClockwise(): Array2d<T> =
+        Array2d<T>(height, width) { x, y -> storage[maxRowIndex - x][y] as T? }
+
+    /** Rotate 90° counterclockwise. The result is height wide and width tall. */
+    fun rotateCounterClockwise(): Array2d<T> =
+        Array2d<T>(height, width) { x, y -> storage[x][maxColumnIndex - y] as T? }
+
+    /** Rotate 180°. Same as flipping both horizontally and vertically. */
+    fun rotate180(): Array2d<T> =
+        Array2d<T>(width, height) { x, y -> storage[maxRowIndex - y][maxColumnIndex - x] as T? }
+
     val rowIndices: IntRange = (0 until height)
     val columnIndices: IntRange = (0 until width)
 
