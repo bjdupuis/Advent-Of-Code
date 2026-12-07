@@ -21,6 +21,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:multik-default:0.3.1")
     implementation("org.reflections:reflections:0.10.2")
     implementation("joda-time:joda-time:2.15.1")
+    implementation("tools.aqua:z3-turnkey:5.3.3")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.hamcrest:hamcrest:3.0")
 }

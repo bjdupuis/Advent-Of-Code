@@ -1,5 +1,18 @@
 package util
 
+import com.microsoft.z3.AlgebraicNum
+import com.microsoft.z3.ArithExpr
+import com.microsoft.z3.ArithSort
+import com.microsoft.z3.BoolExpr
+import com.microsoft.z3.Context
+import com.microsoft.z3.Expr
+import com.microsoft.z3.Model
+import com.microsoft.z3.RatNum
+import com.microsoft.z3.RealExpr
+import com.microsoft.z3.Sort
+import java.math.BigDecimal
+import java.math.MathContext
+
 fun Collection<Int>.lcm(): Long {
     val primes = generateSequence(2 to generateSequence(3) {it + 2}) { pair ->
         val currSeq = pair.second.iterator()
@@ -175,5 +188,41 @@ fun <T> List<List<T>>.transpose(): List<List<T>> {
         List(numRows) { rowIndex ->
             this[rowIndex][colIndex]
         }
+    }
+}
+
+context(ctx: Context)
+infix fun <R : Sort> Expr<R>.eq(other: Expr<R>): BoolExpr = ctx.mkEq(this, other)
+
+context(ctx: Context)
+infix fun BoolExpr.and(other: BoolExpr): BoolExpr = ctx.mkAnd(this, other)
+
+context(ctx: Context)
+operator fun <R : ArithSort> Expr<R>.plus(other: Expr<R>): ArithExpr<R> = ctx.mkAdd(this, other)
+
+context(ctx: Context)
+operator fun <R : ArithSort> Expr<R>.minus(other: Expr<R>): ArithExpr<R> = ctx.mkSub(this, other)
+
+context(ctx: Context)
+operator fun <R : ArithSort> Expr<R>.times(other: Expr<R>): ArithExpr<R> = ctx.mkMul(this, other)
+
+context(ctx: Context)
+operator fun <R : ArithSort> Expr<R>.div(other: Expr<R>): ArithExpr<R> = ctx.mkDiv(this, other)
+
+fun RealExpr.toFloat(model: Model): Float? {
+    // Evaluate the expression in the model (true enables model completion)
+    return when (val evaluated = model.eval(this, true)) {
+        is RatNum -> {
+            val num = BigDecimal(evaluated.bigIntNumerator)
+            val den = BigDecimal(evaluated.bigIntDenominator)
+            num.divide(den, MathContext.DECIMAL64).toFloat()
+        }
+        is AlgebraicNum -> {
+            // For irrational numbers (e.g., sqrt(2)), convert via decimal string
+            // Note: toDecimal() appends a '?' to truncated decimals, so we strip it
+            val decimalStr = evaluated.toDecimal(16).removeSuffix("?")
+            decimalStr.toFloatOrNull()
+        }
+        else -> null // Expression could not be simplified to a concrete number
     }
 }

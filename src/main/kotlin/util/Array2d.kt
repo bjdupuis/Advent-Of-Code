@@ -39,11 +39,11 @@ open class Array2d<T>(val width: Int, val height: Int, private val default: T?) 
         storage[point.y][point.x] = value
     }
 
-    fun <T> find(value: T): Sequence<Point2d> = sequence {
+    fun find(value: T): Sequence<Point2d> = sequence {
         for (row in rowIndices) {
             for (col in columnIndices) {
                 Point2d(col, row).let {
-                    if (get(it) as T? == value) {
+                    if (get<T>(it) == value) {
                         yield(it)
                     }
                 }

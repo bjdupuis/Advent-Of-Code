@@ -1,5 +1,11 @@
 package util
 
+import com.microsoft.z3.Context
+import com.microsoft.z3.IntExpr
+import com.microsoft.z3.IntNum
+import com.microsoft.z3.Model
+import com.microsoft.z3.RatNum
+import com.microsoft.z3.RealExpr
 import kotlin.math.abs
 
 data class Point2d(val x: Int, val y: Int) {
@@ -19,8 +25,12 @@ data class Point2d(val x: Int, val y: Int) {
         return Point2d(x * other.x, y * other.y)
     }
 
-    operator fun times(mutliplier: Int): Point2d {
-        return Point2d(x * mutliplier, y * mutliplier)
+    operator fun times(multiplier: Int): Point2d {
+        return Point2d(x * multiplier, y * multiplier)
+    }
+
+    operator fun div(denominator: Int): Point2d {
+        return Point2d(x / denominator, y / denominator)
     }
 
     fun neighbors() = listOf(
@@ -112,6 +122,32 @@ data class Point2d(val x: Int, val y: Int) {
             }
     }
 }
+
+data class SymbolicPoint2d(val x: IntExpr, val y: IntExpr) {
+    fun eval(model: Model): Point2d = Point2d(
+        x = (model.evaluate(x, false) as IntNum).int,
+        y = (model.evaluate(y, false) as IntNum).int,
+    )
+}
+
+fun Context.mkPoint2d(name: String): SymbolicPoint2d = SymbolicPoint2d(
+    x = mkIntConst("${name}_x"),
+    y = mkIntConst("${name}_y"),
+)
+
+data class Point2df(val x: Float, val y: Float)
+
+data class SymbolicPoint2df(val x: RealExpr, val y: RealExpr) {
+    fun eval(model: Model): Point2df = Point2df(
+        x = (model.evaluate(x, false) as RealExpr).toFloat(model)!!,
+        y = (model.evaluate(y, false) as RealExpr).toFloat(model)!!,
+    )
+}
+
+fun Context.mkPoint2df(name: String): SymbolicPoint2df = SymbolicPoint2df(
+    x = mkRealConst("${name}_x"),
+    y = mkRealConst("${name}_y"),
+)
 
 data class Point2dl(val x: Long, val y: Long) {
     fun distanceTo(other: Point2dl): Long {
