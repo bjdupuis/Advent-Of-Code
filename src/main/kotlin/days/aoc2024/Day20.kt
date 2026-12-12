@@ -34,9 +34,8 @@ class Day20 : Day(2024, 20) {
                     { current, neighbor ->
                         neighbor.isWithin(map) && (map[neighbor] != '#' || ( current == initialCheatPosition && neighbor == cheat))
                     },
-                    { _, _ -> 1 },
+                    { _, _ -> 1 })
                     { current -> map[current] == 'E' }
-                )
                 path.second - cheatCost >= minCheatTime
             }
         }

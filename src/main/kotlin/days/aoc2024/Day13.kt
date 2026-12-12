@@ -36,9 +36,8 @@ class Day13 : Day(2024, 13) {
                 Point2d(0, 0),
                 { current -> listOf(current + machine.buttonADelta, current + machine.buttonBDelta) },
                 { _, neighbor -> neighbor.x <= machine.prizeLocation.x && neighbor.y <= machine.prizeLocation.y },
-                { current, neighbor -> if (neighbor - current == machine.buttonADelta) 3 else 1 },
+                { current, neighbor -> if (neighbor - current == machine.buttonADelta) 3 else 1 })
                 { neighbor -> neighbor == machine.prizeLocation }
-            )
         }
         return fewestTokens.filter { it < Int.MAX_VALUE }.sum()
     }

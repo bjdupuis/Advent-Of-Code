@@ -27,9 +27,8 @@ class Day18 : Day(2024, 18) {
             Point2d(0,0),
             { current -> current.neighbors() },
             { _, neighbor -> neighbor.isWithin(map) && map[neighbor] != '#' },
-            { _, _ -> 1 },
+            { _, _ -> 1 })
             { current -> current == Point2d(map.maxColumnIndex, map.maxRowIndex) }
-        )
     }
 
     fun calculatePartTwo(input: List<String>, gridSize: Int): String {
@@ -44,9 +43,9 @@ class Day18 : Day(2024, 18) {
                 Point2d(0,0),
                 { current -> current.neighbors() },
                 { _, neighbor -> neighbor.isWithin(map) && map[neighbor] != '#' },
-                { _, _ -> 1 },
+                { _, _ -> 1 })
                 { current -> current == Point2d(map.maxColumnIndex, map.maxRowIndex) }
-            ) == Int.MAX_VALUE) {
+             == Int.MAX_VALUE) {
                 return "${it[0]},${it[1]}"
             }
         }

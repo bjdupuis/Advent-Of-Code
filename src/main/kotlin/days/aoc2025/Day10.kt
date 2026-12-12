@@ -1,8 +1,12 @@
 package days.aoc2025
 
+import com.microsoft.z3.Context
+import com.microsoft.z3.IntNum
+import com.microsoft.z3.Status
 import days.Day
 import util.FloatMatrix
 import util.Pathfinding
+import util.eq
 import util.permutations
 import util.permutationsBreadthFirst
 import util.power
@@ -51,39 +55,51 @@ class Day10 : Day(2025, 10) {
     }
 
 
-    fun calculatePartTwo(input: List<String>): Int {
+    fun calculatePartTwo(input: List<String>): Long {
         return input.sumOf { line ->
-            var minMoves = Int.MAX_VALUE
-            """\[(.*)] (.*) \{(.*)\}""".toRegex().matchEntire(line)?.destructured?.let { (diagram, schematics, requirements) ->
-                val desiredJoltages = requirements.split(",").map { it.toInt() }
-                val buttons = schematics.split(" ").map {
-                    it.drop(1).dropLast(1)
-                }.map {
-                    it.split(",").map { it.toInt() }
-                }
+            var sum = 0L
+            Context().use { ctx ->
+                with(ctx) {
+                    val solver = mkOptimize()
+                    """\[(.*)] (.*) \{(.*)\}""".toRegex().matchEntire(line)?.destructured?.let { (_, schematics, requirements) ->
+                        val desiredJoltages = requirements.split(",").map(String::toInt)
+                        val buttonCountersImpacted = schematics.split(" ").map {
+                            it.drop(1).dropLast(1)
+                        }.map {
+                            it.split(",").map(String::toInt)
+                        }
 
-                val matrix = FloatMatrix(buttons.size + 1, desiredJoltages.size) { x, y ->
-                    if (x > buttons.lastIndex) {
-                        desiredJoltages[y].toFloat()
-                    } else {
-                        if (buttons[x].contains(y)) 1F else 0F
+                        desiredJoltages.forEachIndexed { index, joltage ->
+                            val buttonsToPress = buttonCountersImpacted.withIndex().filter { joltagesImpacted -> joltagesImpacted.value.contains(index) }.map { it.index }
+                            val expr = if (buttonsToPress.size > 1) {
+                                mkAdd(*buttonsToPress.map { mkIntConst("Button_${it}") }.toTypedArray())
+                            } else {
+                                mkIntConst("Button_${buttonsToPress.first()}")
+                            }
+                            solver.Add(mkInt(joltage) eq expr )
+                        }
+
+                        // don't allow negative button presses
+                        buttonCountersImpacted.forEachIndexed { index, _ ->
+                            solver.Add(mkGe(mkIntConst("Button_$index"), mkInt(0)))
+                        }
+
+                        // minimize based on total presses
+                        solver.MkMinimize(mkAdd(*(buttonCountersImpacted.withIndex().map { mkIntConst("Button_${it.index}")}.toTypedArray())))
+
+                        if (solver.Check() == Status.SATISFIABLE) {
+                            sum = buttonCountersImpacted.indices.sumOf { index ->
+                                (solver.model.eval(
+                                    mkIntConst("Button_${index}"),
+                                    false
+                                ) as IntNum).int64
+                            }
+                        } else {
+                            error("Model isn't satisfiable")
+                        }
                     }
                 }
-
-                minMoves = matrix.gaussianJordanReduce().sum().toInt()
-            }
-
-            println("Min presses is $minMoves")
-            minMoves
-        }
-    }
-
-    private fun joltagesAfterPressingButton(current: List<Int>, button: List<Int>, times: Int): List<Int> {
-        return current.mapIndexed { index, lever ->
-            if (button.contains(index)) {
-                lever + times
-            } else {
-                lever
+                sum
             }
         }
     }

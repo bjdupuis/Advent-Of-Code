@@ -17,45 +17,10 @@ class Pathfinding<VertexType> {
         val potentialPath = ArrayDeque<Pair<VertexType, MutableList<VertexType>>>()
 
         potentialPath.addFirst(Pair(start, mutableListOf()))
-        return iteratePath(
-            potentialPath,
-            neighborIterator,
-            neighborFilter,
-            terminationCondition,
-            potentialPath::removeFirst
-        )
-
-    }
-
-    fun bfs(
-        start: VertexType,
-        neighborIterator: (VertexType) -> List<VertexType>,
-        neighborFilter: NeighborFilter<VertexType>,
-        terminationCondition: (VertexType) -> Boolean
-    ): List<VertexType> {
-        val potentialPath = ArrayDeque<Pair<VertexType, MutableList<VertexType>>>()
-
-        potentialPath.addFirst(Pair(start, mutableListOf()))
-        return iteratePath(
-            potentialPath,
-            neighborIterator,
-            neighborFilter,
-            terminationCondition,
-            potentialPath::removeLast
-        )
-    }
-
-    private fun iteratePath(
-        potentialPath: ArrayDeque<Pair<VertexType, MutableList<VertexType>>>,
-        neighborIterator: (VertexType) -> List<VertexType>,
-        neighborFilter: NeighborFilter<VertexType>,
-        terminationCondition: (VertexType) -> Boolean,
-        extractor: () -> Pair<VertexType, MutableList<VertexType>>
-    ): List<VertexType> {
 
         val visited = mutableSetOf<VertexType>()
         while (potentialPath.isNotEmpty()) {
-            val current = extractor()
+            val current = potentialPath.removeFirst()
             if (terminationCondition(current.first)) {
                 return current.second.plus(current.first)
             }
@@ -75,39 +40,81 @@ class Pathfinding<VertexType> {
         return listOf()
     }
 
+    data class BfsResult<V>(val distances: Map<V, Int>, val parents: Map<V, V>) {
+        fun pathTo(target: V): List<V> =
+            if (target !in distances) emptyList()
+            else generateSequence(target) { parents[it] }.toList().asReversed()
+    }
+
+    fun bfsAll(
+        starts: Collection<VertexType>,
+        neighborIterator: (VertexType) -> List<VertexType>,
+        neighborFilter: NeighborFilter<VertexType>,
+        terminationCondition: (VertexType) -> Boolean = { false },
+    ): BfsResult<VertexType> {
+        val distances = starts.associateWithTo(mutableMapOf()) { 0 }
+        val parents = mutableMapOf<VertexType, VertexType>()
+        val queue = ArrayDeque(starts)
+        while (queue.isNotEmpty()) {
+            val current = queue.removeFirst()
+            if (terminationCondition(current)) break
+            val next = distances.getValue(current) + 1
+            for (neighbor in neighborIterator(current)) {
+                if (neighbor !in distances && neighborFilter.filter(current, neighbor)) {
+                    distances[neighbor] = next      // marks it visited when queued
+                    parents[neighbor] = current
+                    queue.addLast(neighbor)
+                }
+            }
+        }
+        return BfsResult(distances, parents)
+    }
+
+    fun bfsAll(
+        start: VertexType,
+        neighborIterator: (VertexType) -> List<VertexType>,
+        neighborFilter: NeighborFilter<VertexType>,
+        terminationCondition: (VertexType) -> Boolean = { false },
+    ) = bfsAll(listOf(start), neighborIterator, neighborFilter, terminationCondition)
+
+    fun bfs(
+        start: VertexType,
+        neighborIterator: (VertexType) -> List<VertexType>,
+        neighborFilter: NeighborFilter<VertexType>,
+        terminationCondition: (VertexType) -> Boolean
+    ): List<VertexType> {
+        var found: VertexType? = null
+        val result = bfsAll(start, neighborIterator, neighborFilter) { v -> terminationCondition(v).also { if (it) found = v } }
+        return found?.let(result::pathTo) ?: emptyList()
+    }
+
     fun dijkstraShortestPathCost(
         start: VertexType,
         neighborIterator: (VertexType) -> List<VertexType>,
         neighborFilter: NeighborFilter<VertexType>,
         edgeCost: (VertexType, VertexType) -> Int,
+        heuristic: (VertexType) -> Int = { 0 },          // 0 = plain Dijkstra
         terminationCondition: (VertexType) -> Boolean
     ): Int {
-        var success = false
         val frontier = PriorityQueue(compareBy<Pair<VertexType, Int>> { it.second })
-        val costSoFar = mutableMapOf<VertexType, Int>()
+        val costSoFar = mutableMapOf(start to 0)
         val visited = mutableSetOf<VertexType>()
-        costSoFar[start] = 0
-        frontier.add(start to 0)
-        var current: Pair<VertexType, Int>? = null
+        frontier.add(start to heuristic(start))
         while (frontier.isNotEmpty()) {
-            current = frontier.poll()
-            if (current.first in visited) continue
-            visited.add(current.first)
-            if (terminationCondition(current.first)) {
-                success = true
-                break
-            } else {
-                neighborIterator(current.first).filter { neighborFilter.filter(current.first, it) }.forEach { neighbor ->
-                    val cost = costSoFar[current.first]!!.plus(edgeCost(current.first, neighbor))
-                    if (!costSoFar.containsKey(neighbor) || cost < costSoFar[neighbor]!!) {
-                        costSoFar[neighbor] = cost
-                        frontier.add(neighbor to cost)
-                    }
+            val (current, _) = frontier.poll()
+            if (!visited.add(current)) continue
+            val g = costSoFar.getValue(current)
+            if (terminationCondition(current)) return g
+            for (neighbor in neighborIterator(current)) {
+                if (!neighborFilter.filter(current, neighbor)) continue
+                val cost = g + edgeCost(current, neighbor)
+                if (cost < (costSoFar[neighbor] ?: Int.MAX_VALUE)) {
+                    costSoFar[neighbor] = cost
+                    frontier.add(neighbor to cost + heuristic(neighbor))   // priority is g + h; the real cost stays in costSoFar
                 }
             }
         }
-
-        return if (success) costSoFar[current!!.first]!! else Int.MAX_VALUE
+        return Int.MAX_VALUE
     }
 
     internal data class PathInfo<E>(val vertex: E, val list: List<E>, val costSoFar: Int)

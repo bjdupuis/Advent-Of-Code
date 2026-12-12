@@ -31,9 +31,8 @@ class Day16 : Day(2024, 16) {
                 } else {
                     1
                 }
-            },
+            })
             { current -> map[current.position] == 'E'}
-        )
         return shortest
     }
 

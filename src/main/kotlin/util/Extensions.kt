@@ -191,6 +191,12 @@ fun <T> List<List<T>>.transpose(): List<List<T>> {
     }
 }
 
+fun List<String>.splitOnBlank(): List<List<String>> =
+    fold(mutableListOf(mutableListOf<String>())) { acc, line ->
+        if (line.isEmpty()) acc.add(mutableListOf()) else acc.last().add(line)
+        acc
+    }
+
 context(ctx: Context)
 infix fun <R : Sort> Expr<R>.eq(other: Expr<R>): BoolExpr = ctx.mkEq(this, other)
 

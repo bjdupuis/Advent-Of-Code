@@ -22,6 +22,6 @@ class Day10Test {
 
     @Test
     fun testPartTwo() {
-//        MatcherAssert.assertThat(day.calculatePartTwo(input), `is`(33))
+        MatcherAssert.assertThat(day.calculatePartTwo(input), `is`(33))
     }
 }

@@ -25,9 +25,8 @@ class Day6 : Day(2026, 6) {
                             light,
                             { tree[it]!!.toList() },
                             { _, _ -> true },
-                            { _, _ -> 1 },
+                            { _, _ -> 1 })
                             { tree[it]!!.size == 3 }
-                        )
                     }.allEqual()) lightAndConnections.key else null
             }
         }
@@ -105,9 +104,8 @@ class Day6 : Day(2026, 6) {
             corners.keys.first(),
             { tree[it]!!.toList() },
             { _, neighbor -> tree[neighbor]!!.size < 4 },
-            { _, _ -> 1 },
-            { it != corners.keys.first() && it in corners }
-        ) + 1
+            { _, _ -> 1 })
+            { it != corners.keys.first() && it in corners } + 1
         val layout = Array2d(sideLength, sideLength, 0)
 
         var current = corners.keys.first()
